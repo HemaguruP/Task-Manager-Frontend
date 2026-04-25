@@ -1,0 +1,284 @@
+<div class="dashboard-layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" [class.open]="sidebarOpen">
+    <div class="sidebar-header">
+      <div class="logo">
+        <i class="bi bi-check2-square"></i>
+        <span>TaskFlow</span>
+      </div>
+      <button class="sidebar-close d-lg-none" (click)="sidebarOpen = false">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <div class="sidebar-user">
+      <div class="avatar">{{ getInitials(username) }}</div>
+      <div class="user-info">
+        <span class="user-name">{{ username }}</span>
+        <span class="user-role">Personal workspace</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Overview</div>
+      <button class="nav-item" [class.active]="filter === 'all'" (click)="setFilter('all'); sidebarOpen = false">
+        <i class="bi bi-grid-3x3-gap-fill"></i>
+        <span>All Tasks</span>
+        <span class="nav-badge">{{ totalCount }}</span>
+      </button>
+      <button class="nav-item" [class.active]="filter === 'active'" (click)="setFilter('active'); sidebarOpen = false">
+        <i class="bi bi-lightning-charge-fill"></i>
+        <span>Active</span>
+        <span class="nav-badge active-badge">{{ activeCount }}</span>
+      </button>
+      <button class="nav-item" [class.active]="filter === 'completed'" (click)="setFilter('completed'); sidebarOpen = false">
+        <i class="bi bi-check-circle-fill"></i>
+        <span>Completed</span>
+        <span class="nav-badge done-badge">{{ completedCount }}</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-progress">
+      <div class="progress-header">
+        <span>Progress</span>
+        <span class="progress-pct">{{ progressPercent }}%</span>
+      </div>
+      <div class="progress-bar-track">
+        <div class="progress-bar-fill" [style.width.%]="progressPercent"></div>
+      </div>
+      <div class="progress-sub">{{ completedCount }} of {{ totalCount }} tasks done</div>
+    </div>
+
+    <div class="sidebar-footer">
+      <button class="nav-item logout-btn" (click)="logout()">
+        <i class="bi bi-box-arrow-left"></i>
+        <span>Sign out</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Overlay for mobile -->
+  <div class="sidebar-overlay" [class.show]="sidebarOpen" (click)="sidebarOpen = false"></div>
+
+  <!-- Main content -->
+  <main class="main-content">
+
+    <!-- Top bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger d-lg-none" (click)="sidebarOpen = true">
+          <i class="bi bi-list"></i>
+        </button>
+        <div class="page-title-area">
+          <h1 class="page-title">
+            {{ filter === 'all' ? 'All Tasks' : filter === 'active' ? 'Active Tasks' : 'Completed Tasks' }}
+          </h1>
+          <span class="page-subtitle">{{ filteredTasks.length }} task{{ filteredTasks.length !== 1 ? 's' : '' }}</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="search-box">
+          <i class="bi bi-search"></i>
+          <input type="text" placeholder="Search tasks…" [(ngModel)]="searchQuery" />
+          <button *ngIf="searchQuery" class="clear-search" (click)="searchQuery = ''">
+            <i class="bi bi-x"></i>
+          </button>
+        </div>
+        <button class="btn-add-task" (click)="openAddModal()">
+          <i class="bi bi-plus-lg"></i>
+          <span>New Task</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Stats row -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon total"><i class="bi bi-stack"></i></div>
+        <div class="stat-info">
+          <span class="stat-value">{{ totalCount }}</span>
+          <span class="stat-label">Total Tasks</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon active"><i class="bi bi-lightning-charge-fill"></i></div>
+        <div class="stat-info">
+          <span class="stat-value">{{ activeCount }}</span>
+          <span class="stat-label">In Progress</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon done"><i class="bi bi-check-circle-fill"></i></div>
+        <div class="stat-info">
+          <span class="stat-value">{{ completedCount }}</span>
+          <span class="stat-label">Completed</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon rate"><i class="bi bi-trophy-fill"></i></div>
+        <div class="stat-info">
+          <span class="stat-value">{{ progressPercent }}%</span>
+          <span class="stat-label">Success Rate</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Task table -->
+    <div class="task-table-wrapper">
+      <div class="table-header">
+        <div class="col-task">Task Name</div>
+        <div class="col-date">Created</div>
+        <div class="col-status">Status</div>
+        <div class="col-actions">Actions</div>
+      </div>
+
+      <!-- Loading skeleton -->
+      <div class="skeleton-list" *ngIf="loading">
+        <div class="skeleton-row" *ngFor="let i of [1,2,3,4,5]">
+          <div class="skel skel-title"></div>
+          <div class="skel skel-date"></div>
+          <div class="skel skel-badge"></div>
+          <div class="skel skel-btn"></div>
+        </div>
+      </div>
+
+      <!-- Empty state -->
+      <div class="empty-state" *ngIf="!loading && filteredTasks.length === 0">
+        <div class="empty-icon">
+          <i class="bi bi-inbox"></i>
+        </div>
+        <h3>No tasks found</h3>
+        <p *ngIf="filter === 'all' && !searchQuery">Start by adding your first task!</p>
+        <p *ngIf="filter !== 'all' || searchQuery">Try a different filter or search term.</p>
+        <button class="btn-add-task" (click)="openAddModal()" *ngIf="filter === 'all' && !searchQuery">
+          <i class="bi bi-plus-lg"></i> Add Task
+        </button>
+      </div>
+
+      <!-- Task rows -->
+      <div class="task-list" *ngIf="!loading && filteredTasks.length > 0">
+        <div class="task-row" *ngFor="let task of filteredTasks" [class.completed]="task.isCompleted">
+          <div class="col-task">
+            <label class="custom-checkbox">
+              <input type="checkbox" [checked]="task.isCompleted" (change)="toggleComplete(task)" />
+              <span class="checkmark"></span>
+            </label>
+            <div class="task-title-group">
+              <span class="task-title" [class.done-text]="task.isCompleted">{{ task.title }}</span>
+              <span class="task-desc" *ngIf="task.description">{{ task.description }}</span>
+            </div>
+          </div>
+          <div class="col-date">
+            <i class="bi bi-calendar3"></i>
+            {{ formatDate(task.createdAt) }}
+          </div>
+          <div class="col-status">
+            <span class="status-badge" [class.done]="task.isCompleted" [class.active]="!task.isCompleted">
+              <i class="bi" [class.bi-check2]="task.isCompleted" [class.bi-clock]="!task.isCompleted"></i>
+              {{ task.isCompleted ? 'Done' : 'Active' }}
+            </span>
+          </div>
+          <div class="col-actions">
+            <button class="action-btn edit" (click)="openEdit(task)" title="Edit">
+              <i class="bi bi-pencil-fill"></i>
+            </button>
+            <button class="action-btn delete" (click)="confirmDelete(task.id)" title="Delete">
+              <i class="bi bi-trash3-fill"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Add Task Modal -->
+<div class="modal-backdrop" *ngIf="showAddModal" (click)="closeAddModal()">
+  <div class="modal-card" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3><i class="bi bi-plus-circle-fill"></i> New Task</h3>
+      <button class="modal-close" (click)="closeAddModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <form [formGroup]="addForm" (ngSubmit)="submitAdd()">
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Task Title <span class="required">*</span></label>
+          <input type="text" formControlName="title" placeholder="What needs to be done?" />
+          <div class="field-error" *ngIf="addForm.get('title')?.invalid && addForm.get('title')?.touched">
+            Title is required (min 2 chars)
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Description <span class="optional">(optional)</span></label>
+          <textarea formControlName="description" placeholder="Add more details…" rows="3"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" (click)="closeAddModal()">Cancel</button>
+        <button type="submit" class="btn-confirm" [disabled]="addLoading">
+          <span *ngIf="!addLoading"><i class="bi bi-plus-lg"></i> Add Task</span>
+          <span *ngIf="addLoading"><span class="spinner-sm"></span> Adding…</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Edit Task Modal -->
+<div class="modal-backdrop" *ngIf="editingTask" (click)="closeEdit()">
+  <div class="modal-card" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3><i class="bi bi-pencil-fill"></i> Edit Task</h3>
+      <button class="modal-close" (click)="closeEdit()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <form [formGroup]="editForm" (ngSubmit)="submitEdit()">
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Task Title <span class="required">*</span></label>
+          <input type="text" formControlName="title" placeholder="Task title" />
+          <div class="field-error" *ngIf="editForm.get('title')?.invalid && editForm.get('title')?.touched">
+            Title is required (min 2 chars)
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Description <span class="optional">(optional)</span></label>
+          <textarea formControlName="description" placeholder="Description" rows="3"></textarea>
+        </div>
+        <div class="form-group toggle-group">
+          <label class="toggle-label">
+            <input type="checkbox" formControlName="isCompleted" />
+            <span class="toggle-switch"></span>
+            Mark as completed
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" (click)="closeEdit()">Cancel</button>
+        <button type="submit" class="btn-confirm" [disabled]="editLoading">
+          <span *ngIf="!editLoading"><i class="bi bi-save-fill"></i> Save Changes</span>
+          <span *ngIf="editLoading"><span class="spinner-sm"></span> Saving…</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Delete Confirm Modal -->
+<div class="modal-backdrop" *ngIf="deleteConfirmId !== null" (click)="cancelDelete()">
+  <div class="modal-card modal-sm" (click)="$event.stopPropagation()">
+    <div class="modal-header danger">
+      <h3><i class="bi bi-exclamation-triangle-fill"></i> Delete Task</h3>
+      <button class="modal-close" (click)="cancelDelete()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="modal-body">
+      <p class="delete-msg">Are you sure you want to delete this task? This action cannot be undone.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" (click)="cancelDelete()">Cancel</button>
+      <button class="btn-danger" (click)="doDelete()">
+        <i class="bi bi-trash3-fill"></i> Delete
+      </button>
+    </div>
+  </div>
+</div>

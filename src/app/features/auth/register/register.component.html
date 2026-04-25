@@ -1,0 +1,93 @@
+<div class="auth-wrapper">
+  <div class="auth-left">
+    <div class="brand-area">
+      <div class="brand-logo">
+        <i class="bi bi-check2-square"></i>
+      </div>
+      <h1 class="brand-name">TaskFlow</h1>
+      <p class="brand-tagline">Organize. Prioritize. Achieve.</p>
+    </div>
+    <div class="decorative-circles">
+      <div class="circle c1"></div>
+      <div class="circle c2"></div>
+      <div class="circle c3"></div>
+    </div>
+  </div>
+
+  <div class="auth-right">
+    <div class="auth-card">
+      <div class="auth-header">
+        <h2>Create account</h2>
+        <p>Join TaskFlow and get organized</p>
+      </div>
+
+      <div class="alert-error" *ngIf="error">
+        <i class="bi bi-exclamation-circle-fill"></i>
+        {{ error }}
+      </div>
+      <div class="alert-success" *ngIf="success">
+        <i class="bi bi-check-circle-fill"></i>
+        {{ success }}
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+        <div class="form-group">
+          <label for="username">Username</label>
+          <div class="input-wrapper" [class.error]="username.invalid && username.touched">
+            <i class="bi bi-person input-icon"></i>
+            <input id="username" type="text" formControlName="username"
+              placeholder="Choose a username" autocomplete="username" />
+          </div>
+          <div class="field-error" *ngIf="username.invalid && username.touched">
+            <span *ngIf="username.errors?.['required']">Username is required</span>
+            <span *ngIf="username.errors?.['minlength']">Minimum 3 characters</span>
+            <span *ngIf="username.errors?.['maxlength']">Maximum 30 characters</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <div class="input-wrapper" [class.error]="password.invalid && password.touched">
+            <i class="bi bi-lock input-icon"></i>
+            <input id="password" [type]="showPassword ? 'text' : 'password'"
+              formControlName="password" placeholder="Create a password" autocomplete="new-password" />
+            <button type="button" class="toggle-pwd" (click)="showPassword = !showPassword" tabindex="-1">
+              <i class="bi" [class.bi-eye]="!showPassword" [class.bi-eye-slash]="showPassword"></i>
+            </button>
+          </div>
+          <div class="field-error" *ngIf="password.invalid && password.touched">
+            <span *ngIf="password.errors?.['required']">Password is required</span>
+            <span *ngIf="password.errors?.['minlength']">Minimum 6 characters</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="confirmPassword">Confirm Password</label>
+          <div class="input-wrapper" [class.error]="(confirmPassword.invalid || form.errors?.['passwordMismatch']) && confirmPassword.touched">
+            <i class="bi bi-lock-fill input-icon"></i>
+            <input id="confirmPassword" [type]="showConfirm ? 'text' : 'password'"
+              formControlName="confirmPassword" placeholder="Confirm your password" autocomplete="new-password" />
+            <button type="button" class="toggle-pwd" (click)="showConfirm = !showConfirm" tabindex="-1">
+              <i class="bi" [class.bi-eye]="!showConfirm" [class.bi-eye-slash]="showConfirm"></i>
+            </button>
+          </div>
+          <div class="field-error" *ngIf="form.errors?.['passwordMismatch'] && confirmPassword.touched">
+            Passwords do not match
+          </div>
+        </div>
+
+        <button type="submit" class="btn-submit" [disabled]="loading">
+          <span *ngIf="!loading">Create Account</span>
+          <span *ngIf="loading" class="spinner-wrap">
+            <span class="spinner"></span> Creating...
+          </span>
+        </button>
+      </form>
+
+      <div class="auth-footer">
+        Already have an account?
+        <a routerLink="/auth/login">Sign in</a>
+      </div>
+    </div>
+  </div>
+</div>

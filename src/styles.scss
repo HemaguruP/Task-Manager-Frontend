@@ -1,0 +1,115 @@
+// =====================
+// GOOGLE FONTS already in index.html
+// =====================
+
+// =====================
+// DESIGN TOKENS
+// =====================
+:root {
+  // Teal palette (matching reference UI)
+  --teal-400: #4db6ac;
+  --teal-500: #26a69a;
+  --teal-600: #00897b;
+  --teal-700: #00695c;
+  --teal-50: #e0f2f1;
+  --teal-100: #b2dfdb;
+
+  // Backgrounds
+  --bg-primary: #f5f7fa;
+  --bg-card: #ffffff;
+  --bg-hover: #f0f4f8;
+
+  // Text
+  --text-primary: #1a2332;
+  --text-secondary: #3d4f61;
+  --text-muted: #8a9ab0;
+
+  // Border
+  --border-color: #e8ecf0;
+
+  // Shadows
+  --shadow-sm: 0 1px 4px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.08);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+}
+
+// =====================
+// RESET & BASE
+// =====================
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.55;
+  min-height: 100vh;
+}
+
+// =====================
+// TYPOGRAPHY
+// =====================
+h1, h2, h3, h4, h5 {
+  line-height: 1.2;
+  font-weight: 700;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+button, input, textarea, select {
+  font-family: inherit;
+}
+
+// =====================
+// SCROLLBAR
+// =====================
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 10px;
+
+  &:hover { background: var(--text-muted); }
+}
+
+// =====================
+// BOOTSTRAP OVERRIDES
+// =====================
+.d-lg-none {
+  @media (min-width: 992px) { display: none !important; }
+}
+
+// =====================
+// UTILITY ANIMATIONS
+// =====================
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.fade-in-up {
+  animation: fadeInUp 0.3s ease both;
+}
